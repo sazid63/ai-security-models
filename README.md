@@ -106,6 +106,8 @@ the risk score and a decision (`INJECTION`, `BENIGN` or `REVIEW`). The input tex
 
 ## Licences
 
-Code in this repo: MIT. The prompt injection model is MIT; its training data licences are listed in its model card
+Everything here was made by Sajid Hossain. Copyright (c) 2026 Sajid Hossain.
+
+Code in this repo: MIT (see `LICENSE`). The prompt injection model is MIT; its training data licences are listed in its model card
 (MIT, Apache-2.0 and CC BY 4.0). FlowRisk is CC BY-NC 4.0, because UNSW-NB15 and ToN-IoT are free for academic
 research only.

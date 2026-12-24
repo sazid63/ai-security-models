@@ -12,6 +12,8 @@ tags:
 
 # FlowRisk v2
 
+By Sajid Hossain ([sazid63](https://huggingface.co/sazid63)).
+
 Scores network connections for attack risk, for analyst triage. It never blocks traffic by itself.
 
 Two profiles:
@@ -81,10 +83,15 @@ evaluates `zeek/model.json` directly (checked against LightGBM's own predictions
 | ToN-IoT network data (codymlewis/TON_IoT_network) | free for academic research; commercial use needs UNSW permission |
 | UWF-ZeekData22 | CC BY 4.0 |
 
-Because two training sets are for academic research only, this model is released under CC BY-NC 4.0 for research and
-non-commercial use.
+Because two training sets are for academic research only, the model is released for research and non-commercial use.
 
 ## Files
 
 `zeek/` (`model.json`, `lgbm_binary.txt`, `policy.json`, `golden.json`), `argus24/` (`lgbm_binary.txt`,
-`lgbm_attack_type.txt`, `preprocess.json`, `policy.json`, `attack_types.json`), `metrics.json`, `RESULTS.md`.
+`lgbm_attack_type.txt`, `preprocess.json`, `policy.json`, `attack_types.json`), `metrics.json`, `RESULTS.md`, `LICENSE`.
+
+## License
+
+Copyright (c) 2026 Sajid Hossain. The FlowRisk v2 models and files in this repo are licensed under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/ .
+Credit "FlowRisk v2 by Sajid Hossain" when you use or share them. The training datasets keep their own licences, listed above.

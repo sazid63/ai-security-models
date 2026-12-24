@@ -2,6 +2,7 @@
 name = "injectguard"
 version = "2.0.0"
 edition = "2021"
+authors = ["Sajid Hossain"]
 description = "Offline prompt-injection scanner for the Prompt Injection Detector v2 model (ONNX)"
 license = "MIT"
 

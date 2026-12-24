@@ -25,6 +25,8 @@ datasets:
 
 # Prompt Injection Detector v2
 
+By Sajid Hossain ([sazid63](https://huggingface.co/sazid63)).
+
 A multilingual classifier that flags prompt injection and jailbreak attempts in text sent to an LLM: user prompts, and
 documents or tool outputs an agent reads. Labels: `BENIGN` / `INJECTION`.
 
@@ -128,4 +130,10 @@ and was kept.
 
 `model/` (safetensors), `model.onnx`, `tokenizer.json`, `policy.json` (thresholds and calibration), `detect.py`,
 `metrics.json` and `summary.csv` (full results), `sources.json`, `data_audit.json`, `provenance.json`, `golden.json`
-(reference scores for checking another runtime).
+(reference scores for checking another runtime), `LICENSE`.
+
+## License
+
+Copyright (c) 2026 Sajid Hossain. This model (weights, ONNX export, policy and code) is released under the MIT License;
+see `LICENSE`. It is fine-tuned from microsoft/mdeberta-v3-base, which is Copyright (c) Microsoft Corporation and also
+MIT licensed. The training datasets keep their own licences, listed above.

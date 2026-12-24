@@ -2,6 +2,7 @@
 name = "flowrisk"
 version = "2.0.0"
 edition = "2021"
+authors = ["Sajid Hossain"]
 description = "Score Zeek conn.log flows with the FlowRisk v2 model (offline, no network access, triage only)"
 license = "MIT"
 
