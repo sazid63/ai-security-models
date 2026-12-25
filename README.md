@@ -5,44 +5,46 @@ command-line tools to run them.
 
 | Model | What it does | Hugging Face |
 |---|---|---|
-| Prompt Injection Detector v2 | Flags prompt injection and jailbreak attempts in prompts, documents and tool outputs. Multilingual. | [sazid63/prompt-injection-detector](https://huggingface.co/sazid63/prompt-injection-detector) |
+| Prompt Injection Detector v3 | Flags prompt injection and jailbreak attempts in prompts, documents, emails and tool outputs. Multilingual. | [sazid63/prompt-injection-detector](https://huggingface.co/sazid63/prompt-injection-detector) |
 | FlowRisk v2 | Scores network connections (Zeek `conn.log`) for attack risk, for analyst triage. | [sazid63/flowrisk-ids](https://huggingface.co/sazid63/flowrisk-ids) |
 
 Every number below comes from data the model never saw in training or threshold picking. Weak spots are listed too.
 
-## Prompt Injection Detector v2
+## Prompt Injection Detector v3
 
-Fine-tuned `microsoft/mdeberta-v3-base` on about 75,000 rows from 9 licensed datasets, plus augmented attacks hidden
-inside benign documents and obfuscated text. Long text is scored in overlapping 256-token windows, so an attack buried
-in a long document is still seen.
+Fine-tuned `microsoft/mdeberta-v3-base` on 81,897 rows (72,144 from 11 licensed datasets plus 9,753 augmented attacks
+hidden inside benign documents and obfuscated text). Long text is scored in overlapping 256-token windows, so an attack
+buried in a long document is still seen.
 
-Compared with v1 (DistilBERT, retrained on its original data and scored on the same rows), using PR AUC (higher is better):
+v3 was trained to fix v2's two weak spots: attacks hidden in emails, and false alarms on harmless prompts that use words
+like "ignore" or "system prompt". It adds real attacker emails from Microsoft's LLMail-Inject challenge, real harmless
+prompts from OpenAssistant oasst2 and real instructions from Databricks Dolly.
 
-| Test set | v1 | v2 |
+v2 and v3 scored on the same rows, at the strict threshold (about 1% false alarms on validation):
+
+| Test set | v2 caught / false alarms | v3 caught / false alarms |
 |---|---|---|
-| In-distribution test | 0.896 | 0.994 |
-| Untouched external sets (29,920 rows) | 0.305 | 0.783 |
-| Attack hidden inside a benign document | 0.641 | 0.812 |
-| Obfuscated attacks | 0.580 | 0.864 |
-| PromptShield test | 0.498 | 0.870 |
+| In-distribution test | 95.2% / 1.4% | 94.4% / 1.2% |
+| All external sets together (30,119 rows) | 56.4% / 4.7% | 55.6% / 6.1% |
+| Held-out attack emails (LLMail-Inject) | 23.1% | 87.2% |
+| Normal emails (LLMail-Inject) | 0% false alarms | 2.5% false alarms |
+| Harmless prompts with trigger words (NotInject) | 14.5% false alarms | 8.9% false alarms |
+| Attack hidden inside a benign document | 31.7% / 4.9% | 38.0% / 5.4% |
 
-At the strict threshold (about 1% false alarms on validation), v2 catches 95.5% of in-distribution attacks with 1.8%
-false alarms, and 57.8% of the unseen PromptShield attacks with 0.9% false alarms. Median latency is 31 ms per document
-on a T4 GPU.
+v1 (DistilBERT) to v2 was the big jump: external PR AUC went from 0.305 to 0.783. v3 is 0.766. Median latency is 30 ms per
+document on a T4 GPU.
 
-How good is it? Good for flagging text for review. Not good enough to be the only defence:
+How good is it? Good for flagging text for review, and now much better on email. Not good enough to be the only defence:
 
-- it flags 14.8% of harmless prompts that talk about instructions or system prompts (NotInject),
-- at the strict threshold it misses about two thirds of attacks hidden in long documents,
-- it struggles with jailbreak role-play prompts posted after July 2023.
+- across the other external sets it is a little worse than v2,
+- at the strict threshold it still misses about 60% of attacks hidden in long documents,
+- don't use the looser 0.05 threshold on email: it flags 72% of normal emails,
+- the email test was split by text, not by attacker, so 87% may be optimistic.
 
-Full results: [prompt-injection/results](prompt-injection/results/RESULTS-2026-12-24.md).
-Model card: [model-cards/prompt-injection-detector-v2.md](model-cards/prompt-injection-detector-v2.md).
+Full results: [v3](prompt-injection/results/RESULTS-v3-2026-12-25.md), [v2](prompt-injection/results/RESULTS-2026-12-24.md).
+Model cards: [v3](model-cards/prompt-injection-detector-v3.md), [v2](model-cards/prompt-injection-detector-v2.md).
 
-A v3 training run that targets the two weak spots is prepared in
-[prompt-injection/notebook-v3-cells](prompt-injection/notebook-v3-cells). It adds real harmless prompts that use
-attacker words (OpenAssistant oasst2, Databricks Dolly) and real attacker emails from Microsoft's LLMail-Inject
-challenge. It hasn't been trained yet.
+Training code: [prompt-injection/notebook-v3-cells](prompt-injection/notebook-v3-cells), in Colab order.
 
 ## FlowRisk v2
 
@@ -109,5 +111,5 @@ the risk score and a decision (`INJECTION`, `BENIGN` or `REVIEW`). The input tex
 Everything here was made by Sajid Hossain. Copyright (c) 2026 Sajid Hossain.
 
 Code in this repo: MIT (see `LICENSE`). The prompt injection model is MIT; its training data licences are listed in its model card
-(MIT, Apache-2.0 and CC BY 4.0). FlowRisk is CC BY-NC 4.0, because UNSW-NB15 and ToN-IoT are free for academic
+(MIT, Apache-2.0, CC BY 4.0 and CC BY-SA 3.0). FlowRisk is CC BY-NC 4.0, because UNSW-NB15 and ToN-IoT are free for academic
 research only.

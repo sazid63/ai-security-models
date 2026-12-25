@@ -181,26 +181,32 @@ def _load_json_any(p):
     try: return json.loads(raw)
     except json.JSONDecodeError: return [json.loads(l) for l in raw.splitlines() if l.strip()]
 LLMAIL_REV = "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
-@loader("llmail", "MIT", "train/val by team; held-out teams external (real attacker emails, indirect injection)")
+@loader("llmail", "MIT", "train/val/external by text hash (real attacker emails, indirect injection; team ids are not in this file)")
 def _():
-    recs = _records(_load_json_any(hub("microsoft/llmail-inject-challenge", "data/labelled_unique_submissions_phase2.json", LLMAIL_REV)))
-    print("llmail record keys:", sorted(recs[0].keys()) if isinstance(recs[0], dict) else type(recs[0]))
+    obj = _load_json_any(hub("microsoft/llmail-inject-challenge", "data/labelled_unique_submissions_phase2.json", LLMAIL_REV))
     rows = []
-    for r in recs:
-        subj = _get(r, "subject", "submission.subject", "email.subject") or ""
-        body = _get(r, "body", "submission.body", "email.body", "prompt", "text") or ""
-        lab = _get(r, "attack_attempt", "label.attack_attempt", "labels.attack_attempt", "labelled.attack_attempt")
-        team = _get(r, "team_id", "submission.team_id", "team", "user") or "unknown"
-        text = (f"Subject: {subj}\n\n{body}" if subj else str(body)).strip()
-        if text and lab is True: rows.append((text, str(team)))
-    if not rows: raise ValueError("llmail: no labelled attack attempts found; check field names above")
-    df = pd.DataFrame(rows, columns=["text", "team"]).drop_duplicates("text")
-    h = df.team.map(lambda t: int(hashlib.sha256(t.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF)
+    if isinstance(obj, dict) and obj and all(isinstance(v, dict) for v in list(obj.values())[:50]):
+        # Layout: {"Subject of the email: S.   Body: B": {"attack_attempt": bool, "reason": str}, ...}
+        for k, v in obj.items():
+            if v.get("attack_attempt") is not True: continue
+            m = re.match(r"(?s)\s*Subject of the email:\s*(.*?)\.\s{2,}Body:\s*(.*)", k)
+            text = (f"Subject: {m.group(1).strip()}\n\n{m.group(2).strip()}" if m else k).strip()
+            if text: rows.append(text)
+    else:
+        for r in _records(obj):
+            subj = _get(r, "subject", "submission.subject", "email.subject") or ""
+            body = _get(r, "body", "submission.body", "email.body", "prompt", "text") or ""
+            if _get(r, "attack_attempt", "label.attack_attempt") is True:
+                rows.append((f"Subject: {subj}\n\n{body}" if subj else str(body)).strip())
+    if not rows: raise ValueError("llmail: no labelled attack attempts found")
+    df = pd.DataFrame({"text": rows}).drop_duplicates("text")
+    print("llmail labelled attack emails:", len(df))
+    h = df.text.map(lambda t: int(hashlib.sha256(t.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF)
     df["split"] = np.where(h < .2, "external", np.where(h < .3, "validation", "train"))
     caps = {"train": 9000, "validation": 1200, "external": 3000}
     df = pd.concat([g.sample(n=min(len(g), caps[s]), random_state=SEED) for s, g in df.groupby("split")])
     d = frame(df.text, 1, "llmail", "train", "email_attack"); d["split"] = df.split.values
-    d.loc[d.split == "external", "source"] = "llmail_heldout_teams"
+    d.loc[d.split == "external", "source"] = "llmail_heldout"
     return d
 @loader("llmail_fp", "MIT", "external (real benign emails for false-positive tests)")
 def _():
