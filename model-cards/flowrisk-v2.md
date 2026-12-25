@@ -95,3 +95,9 @@ Because two training sets are for academic research only, the model is released 
 Copyright (c) 2026 Sajid Hossain. The FlowRisk v2 models and files in this repo are licensed under Creative Commons
 Attribution-NonCommercial 4.0 International (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/ .
 Credit "FlowRisk v2 by Sajid Hossain" when you use or share them. The training datasets keep their own licences, listed above.
+
+## Separate FlowRisk V3 research experiment (2026-12-26)
+
+The currently distributed v2 LightGBM profiles remain unchanged. A separately trained offline UNSW research-only portable tree achieved 67.57% recall / 0.67% FPR on previously explored development validation; historically observed novel-unique diagnostic recall was 63.59%, FPR 0.89%, AP 0.9677. These are not fresh independent results, and the comparison is with the archived MLP, not the published v2 LightGBM profiles. Diagnostic hypothetical analyst workload exceeds its 150 alerts/10k limit. Real shadow-mode gate is closed: no production readiness, automatic actions, or new telemetry. V3 weights and raw rows are not published.
+
+[Aggregate V3 results](../flowrisk/results/RESULTS-v3-research-2026-12-26.md) · [Future independent validation protocol](../flowrisk/results/FUTURE-VALIDATION-v3-2026-12-26.md)
