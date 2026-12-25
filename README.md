@@ -44,6 +44,8 @@ How good is it? Good for flagging text for review, and now much better on email.
 Full results: [v3](prompt-injection/results/RESULTS-v3-2026-12-25.md), [v2](prompt-injection/results/RESULTS-2026-12-24.md).
 Model cards: [v3](model-cards/prompt-injection-detector-v3.md), [v2](model-cards/prompt-injection-detector-v2.md).
 
+Paired diagnostic (84 synthetic cases): V3 strict caught 39/42 injections and flagged 8/42 benign cases. See the [verified LLM comparison and case-level predictions](prompt-injection/results/PAIRED-DIAGNOSTIC-2026-12-26.md). This is a small diagnostic set, not a production accuracy estimate.
+
 Training code: [prompt-injection/notebook-v3-cells](prompt-injection/notebook-v3-cells), in Colab order.
 
 ## FlowRisk v2
