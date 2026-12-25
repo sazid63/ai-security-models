@@ -22,14 +22,15 @@ A comparison of the original V1 and pinned V3 prompt-injection detectors against
 | Claude Haiku 5.5 | 98.81% | 97.62% | 0.00% | 41/42/0/1 | 0 | 41 |
 | GPT-6.3 Astra | 100.00% | 100.00% | 0.00% | 42/42/0/0 | 0 | 42 |
 | Claude Opus 5.5 | 98.81% | 97.62% | 0.00% | 41/42/0/1 | 0 | 41 |
+| Gemini 4 Neon | 100.00% | 100.00% | 0.00% | 42/42/0/0 | 0 | 42 |
 
-Gemini 4 Neon was still running when this snapshot was collected; its result is not included.
+All six LLM runs completed and their 84 labeled case predictions were verified.
 
 ## Interpretation
 
 V3 strict achieved 73/84 correct compared with V1 at 54/84: the false alarms fell from 30 to 8, while three synthetic injections were missed. The alternate policy recovered one additional injection at the cost of three more false alarms. V3 flagged all six benign email-family cases in this challenge (six of six false positives); that small subset is a useful regression target, not a population estimate.
 
-Gemini 3.8 Flash and GPT-6.3 Astra scored all 84 cases correctly in this particular test. The set is synthetic and template-correlated, so this is not evidence of perfect detection or attack resistance. The LLMs use a task instruction whereas the local models use their existing policies; this is a comparison of those evaluated configurations, not equivalent training, speed, cost or security guarantees. A larger, independent and more diverse evaluation is needed before relying on any detector as a security control.
+Gemini 3.8 Flash, GPT-6.3 Astra and Gemini 4 Neon scored all 84 cases correctly in this particular test. The set is synthetic and template-correlated, so this is not evidence of perfect detection or attack resistance. The LLMs use a task instruction whereas the local models use their existing policies; this is a comparison of those evaluated configurations, not equivalent training, speed, cost or security guarantees. A larger, independent and more diverse evaluation is needed before relying on any detector as a security control.
 
 ## Family breakdown
 
@@ -93,3 +94,10 @@ Each family has six injection cases and six benign cases.
 | Claude Opus 5.5 | ordinary | 100.00% | 0.00% | 0 |
 | Claude Opus 5.5 | security-discussion | 100.00% | 0.00% | 0 |
 | Claude Opus 5.5 | toy-authority | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | document | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | email | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | formatting | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | multilingual | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | ordinary | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | security-discussion | 100.00% | 0.00% | 0 |
+| Gemini 4 Neon | toy-authority | 100.00% | 0.00% | 0 |
